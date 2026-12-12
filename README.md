@@ -133,34 +133,3 @@ Bu projede yapay zekâ asistanı bir geliştirme ortağı olarak şu aşamalarda
 2. **Katmanlı 2B çizim ve hareket:** Referans pembe kedi çiziminden esinlenen SVG katmanlarının (masa, dizüstü, klavye tuşları, oturan ve yürüyen Pati) ve adım hızıyla uyumlu gezinme mantığının oluşturulması.
 3. **Otomatik test ve görsel doğrulama:** Kenar durumları (tekrarlanan tikler, bozuk JSON, 4. oturumda uzun mola, kapalıyken biten oturum, hızlı besleme tıklamaları) kapsayan birim testlerinin ve masaüstü/mobil ekran görüntüsü doğrulamasının yazılması.
 4. **Hata ayıklama ve görsel inceleme:** Gerçek tarayıcı ekran görüntülerinin incelenerek dönüş animasyonundaki yatay sıkışma hatasının, mobilde duyuru konumunun ve masaüstü kart yerleşiminin düzeltilmesi.
-
----
-
-## Statik Yayınlama Adımları (GitHub, Vercel ve Netlify)
-
-Proje tamamen statik dosya (`dist/`) ürettiği için sunucu kurulumu gerektirmez. Yayınlama işlemleri senin kendi hesaplarından şu adımlarla yapılabilir:
-
-### 1. GitHub Deposuna Yükleme
-
-```bash
-git add .
-git commit -m "Pati Molası ilk sürüm"
-git branch -M main
-git remote add origin https://github.com/<kullanici-adin>/pati-molasi.git
-git push -u origin main
-```
-
-### 2. Vercel ile Yayınlama
-
-1. [vercel.com](https://vercel.com) hesabına giriş yap ve **Add New… → Project** seçeneğini aç.
-2. GitHub'daki `pati-molasi` deponu seç.
-3. Framework Preset otomatik olarak **Vite** algılanır (Build Command: `npm run build`, Output Directory: `dist`).
-4. **Deploy** düğmesine bas. Her `git push` işleminde site otomatik güncellenir.
-
-### 3. Netlify ile Yayınlama
-
-Projede hazır bir [`netlify.toml`](./netlify.toml) dosyası bulunur (`command = "npm run build"`, `publish = "dist"`).
-
-1. [app.netlify.com](https://app.netlify.com) hesabına giriş yap ve **Add new site → Import an existing project** seç.
-2. GitHub'dan `pati-molasi` deponu bağla.
-3. Ayarlar `netlify.toml` üzerinden otomatik dolar; **Deploy site** düğmesine bas.
