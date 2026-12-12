@@ -29,7 +29,7 @@ import { ANCHORS, SCENE } from './room/sceneGeometry.js';
 import { MODES, STATUSES } from '../state/pomodoroReducer.js';
 
 const ART_SCALE = 1.15; // Ayaktaki çizimin, sahneye göre ölçeği
-const MIN_UNIT = 0.62;
+const MIN_UNIT = 0.86;
 const MAX_UNIT = 1.3;
 const ABORT = Symbol('abort');
 const FOOT_X = STAND_VIEW.footX / STAND_VIEW.width;

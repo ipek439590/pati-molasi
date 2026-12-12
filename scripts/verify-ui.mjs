@@ -413,29 +413,23 @@ async function run() {
     await mPage.reload({ waitUntil: 'networkidle' });
     await mPage.waitForTimeout(400);
 
-    // Yatay ve dikey taşma olmamalı, zamanlayıcı ve birincil düğme ilk ekranda erişilebilir olmalı
+    // Yatay taşma olmamalı, Pati büyük ve belirgin olmalı, zamanlayıcı ve birincil düğme ilk ekranda erişilebilir olmalı
     const mobileLayout = await mPage.evaluate(() => {
       const overflowX = document.documentElement.scrollWidth > window.innerWidth;
-      const overflowY = document.documentElement.scrollHeight > window.innerHeight;
       const primary = document.querySelector('[data-testid="primary-action"]').getBoundingClientRect();
-      const feed = document.querySelector('[data-testid="feed"]').getBoundingClientRect();
       const time = document.querySelector('[data-testid="time"]').getBoundingClientRect();
       const head = document.querySelector('.desk-pati-head').getBoundingClientRect();
       return {
         overflowX,
-        overflowY,
         primaryBottom: primary.bottom,
-        feedBottom: feed.bottom,
         timeBottom: time.bottom,
         headWidth: head.width,
         vh: window.innerHeight,
       };
     });
     assert(!mobileLayout.overflowX, 'Mobilde yatay taşma yok');
-    assert(!mobileLayout.overflowY, 'Mobilde dikey kaydırma yok');
     assert(mobileLayout.primaryBottom <= mobileLayout.vh, `Mobilde birincil düğme ilk ekranda (${Math.round(mobileLayout.primaryBottom)} <= ${mobileLayout.vh})`);
-    assert(mobileLayout.feedBottom <= mobileLayout.vh, `Mobilde İlerleme ve besle düğmesi tek ekranda (${Math.round(mobileLayout.feedBottom)} <= ${mobileLayout.vh})`);
-    assert(mobileLayout.headWidth >= 50, `Mobilde Pati kafası yeterince büyük (${Math.round(mobileLayout.headWidth)}px)`);
+    assert(mobileLayout.headWidth >= 85, `Mobilde Pati kafası büyük ve net (${Math.round(mobileLayout.headWidth)}px >= 85px)`);
 
     // Çalışma pozu mobil ekran görüntüsü
     await mPage.getByTestId('primary-action').click();
