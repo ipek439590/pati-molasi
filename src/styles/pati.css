@@ -1,0 +1,547 @@
+/* ==========================================================
+   Pati — karakter animasyonları ve gezinme katmanı
+   ========================================================== */
+
+/* SVG dönüşümleri görünüm kutusu (viewBox) koordinatlarında çalışsın */
+.desk-pati *,
+.pati-stand * {
+  transform-box: view-box;
+}
+
+/* ---------- Mola zamanı oyuncak yumak fare imleci ---------- */
+body.is-break-yarn {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M22 23 C26 24 27 28 30 29' fill='none' stroke='%23D97C94' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='15' r='10.5' fill='%23EF95AB' stroke='%235A3A31' stroke-width='2.2'/%3E%3Cpath d='M6 12 Q14 7 22 12 M5 17 Q14 13 23 18 M9 7 Q15 15 11 24 M18 6 Q13 15 18 24' fill='none' stroke='%235A3A31' stroke-width='1.4' stroke-linecap='round' opacity='0.78'/%3E%3Ccircle cx='10.5' cy='10.5' r='2' fill='%23FCE0E5' opacity='0.65'/%3E%3C/svg%3E")
+      14 15,
+    auto;
+}
+
+body.is-break-yarn .btn,
+body.is-break-yarn summary {
+  cursor: pointer;
+}
+
+body.is-break-yarn input {
+  cursor: text;
+}
+
+/* ---------- Göz kırpma ---------- */
+.pati-eyes {
+  transform-box: fill-box !important;
+  transform-origin: center;
+  animation: pati-blink 5.2s infinite;
+}
+
+@keyframes pati-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.12);
+  }
+}
+
+.pati-gaze {
+  transition: transform 0.1s ease-out;
+}
+
+/* ---------- Masadaki Pati ---------- */
+.desk-pati-shift {
+  transition: transform 0.45s cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.desk-pati.pose-getUp .desk-pati-shift {
+  transform: translate(62px, -14px);
+}
+
+.desk-pati-head {
+  transform-origin: 240px 150px;
+  transition: transform 0.3s ease;
+}
+
+/* Çalışırken ekrana doğru eğilir */
+.desk-pati.is-studying .desk-pati-head {
+  transform: translateY(4px);
+}
+
+.desk-pati.pose-think .desk-pati-head {
+  transform: translateY(1px) rotate(-4deg);
+}
+
+.desk-pati.pose-look .desk-pati-head {
+  transform: translateY(-3px) rotate(2deg);
+}
+
+.desk-pati.pose-rest .desk-pati-head {
+  transform: translateY(2px) rotate(-2deg);
+}
+
+.desk-pati.pose-scold .desk-pati-head {
+  animation: scold-shake 0.36s ease-in-out 2;
+}
+
+@keyframes scold-shake {
+  0%,
+  100% {
+    transform: translateY(-2px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+
+.pati-grumpy-mark {
+  transform-box: fill-box !important;
+  transform-origin: center;
+  animation: grumpy-pop 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes grumpy-pop {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.desk-pati-hit {
+  all: unset;
+  position: absolute;
+  left: 38.5%;
+  top: 17%;
+  width: 23%;
+  height: 31%;
+  border-radius: 48%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.desk-pati-hit:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.desk-tail {
+  transform-origin: 290px 204px;
+  animation: tail-tip 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes tail-tip {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+.pati-paw-pos {
+  transition: transform 0.09s ease-out;
+}
+
+.desk-pati.pose-think .pati-paw-pos,
+.desk-pati.pose-thinkBack .pati-paw-pos,
+.desk-pati.pose-scold .pati-paw-pos,
+.desk-pati.pose-rest .pati-paw-pos {
+  transition-duration: 0.35s;
+}
+
+.pati-arm path {
+  transition: d 0.09s ease-out;
+}
+
+.desk-pati.pose-think .pati-arm path,
+.desk-pati.pose-thinkBack .pati-arm path,
+.desk-pati.pose-scold .pati-arm path,
+.desk-pati.pose-rest .pati-arm path {
+  transition-duration: 0.35s;
+}
+
+.pati-paw {
+  transform-box: fill-box !important;
+  transform-origin: 50% 100%;
+  transition: transform 0.08s ease-out;
+}
+
+.pati-paw.is-pressed {
+  transform: scale(1.04, 0.86);
+}
+
+.pressed-key {
+  fill: #f2b8c4;
+  stroke: #9a857a;
+  stroke-width: 0.8;
+}
+
+/* ---------- Gezinme katmanı (portal, <body>) ---------- */
+.pati-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pati-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.pati-anchor.is-hidden {
+  display: none;
+}
+
+.pati-figure {
+  position: absolute;
+  left: calc(var(--w) * -0.5);
+  top: calc(var(--h) * -0.9452);
+  width: var(--w);
+  height: var(--h);
+  transform: scale(var(--depth, 1));
+  transform-origin: 50% 94.52%;
+  transition:
+    opacity 0.22s ease,
+    transform 0.45s cubic-bezier(0.2, 1.15, 0.4, 1);
+}
+
+.pati-figure.is-approaching {
+  transform: scale(calc(var(--depth, 1) * 1.16));
+}
+
+.pati-figure.is-faded {
+  opacity: 0;
+}
+
+/* Katman tıklamaları geçirir; yalnızca Pati'nin çizgileri tıklanabilir */
+.pati-hit {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  cursor: inherit;
+  border-radius: 40%;
+}
+
+.pati-hit[aria-disabled='true'] {
+  cursor: default;
+}
+
+.pati-hit:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -6%;
+}
+
+.pati-hit .pati-stand path,
+.pati-hit .pati-stand ellipse:not(.ps-shadow) {
+  pointer-events: visiblePainted;
+}
+
+.pati-hit[aria-disabled='true'] .pati-stand * {
+  pointer-events: none !important;
+}
+
+.pati-flip {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.pati-stand {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.ps-shadow {
+  fill: rgba(90, 58, 49, 0.14);
+}
+
+/* ---------- Ayaktaki pozlar ---------- */
+.ps-head {
+  transform-origin: 117px 84px;
+  transition: transform 0.28s ease;
+}
+
+.ps-tail {
+  transform-origin: 42px 90px;
+  animation: stand-tail 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes stand-tail {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.ps-leg {
+  transition: transform 0.2s ease;
+}
+
+/* Yürüyüş: çapraz bacak çiftleri sırayla adım atar.
+   Basma evresi (0–50%) doğrusal döner; böylece yerdeki pati gövdeyle aynı
+   hızda geriye kayar ve hareket hızıyla eşleşir. */
+.pose-walk .ps-leg {
+  animation: pati-step 0.54s linear infinite;
+  transition: none;
+}
+
+.pose-walk .ps-leg.leg-b {
+  animation-delay: -0.27s;
+}
+
+@keyframes pati-step {
+  0% {
+    transform: translateY(0) rotate(-22deg);
+  }
+  50% {
+    transform: translateY(0) rotate(22deg);
+  }
+  75% {
+    transform: translateY(-6px) rotate(0deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-22deg);
+  }
+}
+
+/* Küçük ağırlık aktarımı: gövde adım ritminde iner kalkar ve hafifçe yatar */
+.pose-walk .ps-bob {
+  transform-origin: 84px 120px;
+  animation: pati-bob 0.54s ease-in-out infinite;
+}
+
+@keyframes pati-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-2.2px) rotate(1deg);
+  }
+}
+
+.pose-walk .ps-tail {
+  animation-duration: 0.56s;
+}
+
+.pose-look .ps-head {
+  transform: rotate(-6deg) translateY(-2px);
+}
+
+.pose-hop .ps-leg.leg-a:not(.is-far),
+.pose-hop .ps-leg.leg-b.is-far {
+  transform: rotate(-28deg);
+}
+
+.pose-hop .ps-leg.leg-b:not(.is-far),
+.pose-hop .ps-leg.leg-a.is-far {
+  transform: rotate(26deg);
+}
+
+.pose-eat .ps-head {
+  transform: translate(9px, 24px) rotate(15deg);
+}
+
+.pati-chew {
+  transform-box: fill-box !important;
+  transform-origin: center;
+  animation: chew 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes chew {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
+}
+
+.ps-kibble circle {
+  transform-box: fill-box !important;
+  transform-origin: center;
+  animation: kibble 2.2s ease-in forwards;
+}
+
+.ps-kibble circle:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.ps-kibble circle:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes kibble {
+  0%,
+  35% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+.ps-bowl {
+  animation: bowl-in 0.25s ease-out;
+}
+
+@keyframes bowl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pose-happy .pati-stand,
+.pati-stand.pose-happy {
+  animation: happy-bounce 0.45s ease-out 2;
+}
+
+@keyframes happy-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5%);
+  }
+}
+
+/* ---------- Kalp ve konuşma balonu ---------- */
+.pati-heart {
+  position: absolute;
+  top: 2%;
+  width: 18%;
+  max-width: 34px;
+  transform: translateX(-50%);
+  animation: heart-float 1.1s ease-out forwards;
+  pointer-events: none;
+}
+
+.pati-heart svg {
+  width: 100%;
+  display: block;
+}
+
+@keyframes heart-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -46px) scale(0.95);
+  }
+}
+
+.pati-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 92%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: #fffdf8;
+  border: 2.5px solid var(--line);
+  color: var(--brown);
+  font-weight: 800;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  box-shadow: 0 4px 0 rgba(90, 58, 49, 0.18);
+  animation: bubble-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+  pointer-events: none;
+}
+
+.pati-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: #fffdf8;
+  border-right: 2.5px solid var(--line);
+  border-bottom: 2.5px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.85);
+  }
+}
+
+.pati-bubble.desk-bubble {
+  left: 50%;
+  bottom: 86%;
+  top: auto;
+  z-index: 5;
+}
+
+/* ---------- Hareketi azalt ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pati-eyes,
+  .desk-tail,
+  .ps-tail,
+  .steam path,
+  .pose-walk .ps-leg,
+  .pose-walk .ps-bob,
+  .pati-stand.pose-happy,
+  .desk-pati.pose-scold .desk-pati-head,
+  .pati-grumpy-mark,
+  .pati-chew,
+  .ps-kibble circle {
+    animation: none !important;
+  }
+
+  .pati-heart {
+    animation: heart-still 1.1s linear forwards;
+  }
+
+  @keyframes heart-still {
+    0%,
+    80% {
+      opacity: 1;
+      transform: translate(-50%, -10px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -10px);
+    }
+  }
+
+  .pati-bubble {
+    animation: none;
+  }
+
+  .desk-pati-shift,
+  .pati-paw-pos,
+  .pati-arm path,
+  .ps-head,
+  .ps-leg,
+  .pati-flip,
+  .dial-progress {
+    transition: none !important;
+  }
+}
